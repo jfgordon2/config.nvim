@@ -8,9 +8,19 @@ end
 -- Return formatted lines without editing the buffer, for Conform as well as cj.
 function M.format_lines(lines, bufnr)
     bufnr = bufnr or 0
-    local value = vim.json.decode(table.concat(lines, '\n'))
-    local indent = vim.bo[bufnr].expandtab and (' '):rep(vim.api.nvim_buf_call(bufnr, vim.fn.shiftwidth)) or '\t'
-    return vim.split(vim.json.encode(value, { indent = indent, sort_keys = false }), '\n', { plain = true })
+    local result = vim.system({
+        'biome',
+        'format',
+        '--stdin-file-path=selection.json',
+        '--json-formatter-expand=always',
+        '--indent-style=' .. (vim.bo[bufnr].expandtab and 'space' or 'tab'),
+        '--indent-width=' .. vim.api.nvim_buf_call(bufnr, vim.fn.shiftwidth),
+        '--trailing-newline=false',
+    }, { stdin = table.concat(lines, '\n'), text = true }):wait(3000)
+    if result.code ~= 0 then
+        error(result.stderr ~= '' and result.stderr or 'Biome formatting failed')
+    end
+    return vim.split(result.stdout, '\n', { plain = true })
 end
 
 local function format(lines)

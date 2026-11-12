@@ -126,7 +126,7 @@ Start with `init.lua`, then explore the modules it loads:
 - `lua/config/tools.lua` and `mason.lua`: language tools and installation.
 - `lua/config/options.lua`, `keymaps.lua`, and `autocmds.lua`: editor behavior.
 - `lua/config/icons.lua` and `buffers.lua`: shared icons and buffer actions.
-- `lua/config/json.lua`: native JSON formatting shared by the JSON mappings and Conform.
+- `lua/config/json.lua`: Biome JSON formatting shared by the JSON mappings and Conform.
 - `lua/plugins/`: plugin settings grouped into UI, editor, tools, LSP, and AI.
 
 For more information about a particular plugin, check its repository's documentation.
@@ -172,10 +172,9 @@ conditional breakpoint.
 | `<leader>ef` | Browse files in the current buffer’s directory. |
 | `<leader>uw` | Show weather. |
 
-JSON formatting uses native `vim.json` APIs and the buffer's indentation settings.
-JSONC uses Biome to preserve comments. Native JSON formatting accepts one complete
-JSON value; key sorting is disabled, but decoding and re-encoding may still change
-object key order. Other formatters can enforce their own indentation styles.
+JSON and JSONC formatting use Biome. JSON formatting follows the buffer's indentation
+settings, accepts one complete JSON value, and preserves object key order. JSONC
+formatting preserves comments. Other formatters can enforce their own indentation styles.
 
 Open `.ipynb` files to edit notebooks with `ipynb.nvim`. Use `:checkhealth ipynb`
 to check dependencies. Kernel execution requires `jupyter_client` and an installed

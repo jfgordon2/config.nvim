@@ -173,7 +173,7 @@ M.formatters_by_ft = {
     rust = { 'rustfmt', lsp_format = 'fallback' },
     javascript = { 'biome' },
     javascriptreact = { 'biome' },
-    json = { 'json_native' },
+    json = { 'json_biome' },
     jsonc = { 'biome' },
     markdown = { 'markdownlint-cli2' },
     ['markdown.mdx'] = { 'markdownlint-cli2' },
@@ -236,7 +236,7 @@ M.linter_packages = {
     terraform_validate = false,
 }
 M.formatter_packages = {
-    json_native = false, -- Native Lua formatter; no Mason package.
+    json_biome = 'biome',
     biome = 'biome',
     goimports = 'goimports',
     stylua = 'stylua',

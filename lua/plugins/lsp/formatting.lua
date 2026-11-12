@@ -22,7 +22,7 @@ return function()
         -- You can also define any custom formatters here.
         ---@type table<string, conform.FormatterConfigOverride|fun(bufnr: integer): nil|conform.FormatterConfigOverride>
         formatters = {
-            json_native = {
+            json_biome = {
                 inherit = false,
                 format = function(_, ctx, lines, callback)
                     local ok, result = pcall(require('config.json').format_lines, lines, ctx.buf)

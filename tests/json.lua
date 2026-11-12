@@ -118,8 +118,12 @@ local function run()
     vim.env.PATH = '/nonexistent'
     keys ' cj'
     vim.env.PATH = path
-    expect({ '{', '  "a": 1', '}' }, 'native formatting works without external executables')
-    assert(#notices == 0, 'native formatting should not require jq')
+    expect({ '{"a":1}' }, 'missing Biome leaves JSON unchanged')
+    assert(#notices == 1 and notices[1].level == vim.log.levels.ERROR, 'missing Biome reports an error')
+    notices = {}
+    keys ' cj'
+    expect({ '{', '  "a": 1', '}' }, 'formatting works when Biome is available')
+    assert(#notices == 0, 'valid JSON should not report an error')
     checks = checks + 1
 
     buffer { '{"a":1}' }
@@ -147,7 +151,7 @@ local function run()
     local decoded = vim.json.decode(table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '\n'))
     assert(
         vim.deep_equal(decoded, { z = vim.empty_dict(), a = { vim.NIL, false, {}, { empty = vim.empty_dict() } } }),
-        'native formatting preserves null, booleans, empty arrays and objects'
+        'Biome formatting preserves null, booleans, empty arrays and objects'
     )
     checks = checks + 1
     for _, value in ipairs { 'null', 'false', 'true', '[]', '{}', '42', '"雪"' } do
@@ -157,6 +161,10 @@ local function run()
         assert(#notices == 0, 'valid JSON scalar or container should not report an error')
         checks = checks + 1
     end
+
+    buffer { '{"z":"x\\"{},:","a":1e2,"z":null}' }
+    keys ' cj'
+    expect({ '{', '  "z": "x\\"{},:",', '  "a": 1e2,', '  "z": null', '}' }, 'formatting preserves strings, number spelling and duplicate keys')
 
     buffer { '{"a":1}' }
     select({ 1, 0 }, { 1, 6 }, '<C-v>')
@@ -177,7 +185,7 @@ local function run()
     )
     expect(expanded, 'cf expands JSON consistently with cj')
     keys ' cF'
-    assert(notices[#notices].message == 'Formatters to run: json_native', 'formatter inspection reports native JSON')
+    assert(notices[#notices].message == 'Formatters to run: json_biome', 'formatter inspection reports Biome JSON')
     checks = checks + 1
 
     buffer { '{"a":1}' }
@@ -203,12 +211,31 @@ local function run()
     )
     expect({ '{"a":}' }, 'cf leaves invalid JSON unchanged')
 
-    buffer { '{"a":1}' }
+    buffer { '{"z":1,"y":2,"x":3,"w":4,"v":5,"u":6,"t":7,"s":8,"r":9,"q":{"second":2,"first":1}}' }
     vim.bo.filetype = 'json'
     local save_path = vim.fn.tempname() .. '.json'
     vim.api.nvim_buf_set_name(0, save_path)
     vim.cmd 'write'
-    assert(vim.deep_equal(vim.fn.readfile(save_path), { '{', '  "a": 1', '}' }), 'JSON format-on-save uses the native formatter')
+    assert(
+        vim.deep_equal(vim.fn.readfile(save_path), {
+            '{',
+            '  "z": 1,',
+            '  "y": 2,',
+            '  "x": 3,',
+            '  "w": 4,',
+            '  "v": 5,',
+            '  "u": 6,',
+            '  "t": 7,',
+            '  "s": 8,',
+            '  "r": 9,',
+            '  "q": {',
+            '    "second": 2,',
+            '    "first": 1',
+            '  }',
+            '}',
+        }),
+        'JSON format-on-save preserves object key order'
+    )
     vim.fn.delete(save_path)
     checks = checks + 1
 

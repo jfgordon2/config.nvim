@@ -190,7 +190,7 @@
       "src": "https://github.com/nvim-lua/plenary.nvim.git"
     },
     "rustaceanvim": {
-      "rev": "f95bb9aa3bbb73fe26ffe3482836545d217ad049",
+      "rev": "b7ca983c6ec88c94cf25e5deaad96df9a68b9a98",
       "src": "https://github.com/mrcjkb/rustaceanvim.git"
     },
     "sidekick.nvim": {
